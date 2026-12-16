@@ -1,0 +1,1 @@
+import{_ as i,o as a,c as e,ae as t}from"./chunks/framework.BYom-wq0.js";const c=JSON.parse('{"title":"按键功能","description":"","frontmatter":{},"headers":[],"relativePath":"api/key.md","filePath":"api/key.md"}'),h={name:"api/key.md"};function d(n,s,l,k,p,r){return a(),e("div",null,[...s[0]||(s[0]=[t("",96)])])}const E=i(h,[["render",d]]);export{c as __pageData,E as default};
