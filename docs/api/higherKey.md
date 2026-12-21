@@ -242,3 +242,39 @@ await ServiceKeyboard.setAdvancedKeySOCD({
 });
 ```
 
+## 设置 MACRO 高级键（宏）
+
+`ServiceKeyboard.setAdvancedKeyMacro(params)`
+
+简要描述：把录制的宏动作写入指定按键，并将该按键设置为 MACRO 高级键；机械轴键盘对应 `ServiceKeyboardMK.setAdvancedKeyMacro(params)`。
+
+### 参数
+
+| 字段 | 类型 | 描述 | 是否必需 |
+|------|------|------|----------|
+| keyName | string | 按键名称，例如 `A`（也可使用 `hid` / `keyHid` 指定） | 是 |
+| records | array | 宏动作数组：`keydown` / `keyup` 的 `keyCode` 为键盘 VK 码（如 A = 65），`mousedown` / `mouseup` 为 `1/2/4`，`time` 为毫秒数 | 是 |
+| mode | number | 执行方式：`0` = 点击执行；`1` = 点击重复执行，再次点击停止；`2` = 按住重复执行，弹起立即停止。默认 `0` | 否 |
+| loop | number | 执行次数（`mode` 为 `0` 时生效，需大于 0），默认 `0` | 否 |
+| delay | number | 动作间隔（毫秒，0-255），默认 `0` | 否 |
+
+`mode` 的 3 种执行方式（点击执行 / 点击重复执行，再次点击停止 / 按住重复执行，弹起立即停止）详见 [宏设置](./macro.md) 的「执行方式」一节。
+
+### 使用示例
+
+```javascript
+await ServiceKeyboard.setAdvancedKeyMacro({
+	keyName: 'A',
+	records: [
+		{ type: 'keydown', keyCode: 65 },
+		{ type: 'time', keyCode: 50 },
+		{ type: 'keyup', keyCode: 65 }
+	],
+	mode: 0,
+	loop: 1,
+	delay: 30
+});
+```
+
+完整协议、返回值与鼠标宏说明见 [宏设置](./macro.md)。
+

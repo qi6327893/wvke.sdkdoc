@@ -23,9 +23,9 @@ Built for mechanical keyboards, with support for:
 - Polling rate tuning (1KHz-8KHz)
 - System mode switching (Windows/Mac)
 
-### 🖱️ Mouse SDK
+### 🖱️ Mechanical Mouse SDK
 
-Built for gaming mice, with support for:
+Built for mechanical mice, with support for:
 
 - DPI tuning (400-16000 DPI)
 - Button programming and macros
@@ -40,7 +40,7 @@ Built for gaming mice, with support for:
 - Full lighting control APIs
 - Key mapping and macro APIs
 - RT travel, advanced-key APIs, and selected-device initialization
-- Mouse DPI and button mapping APIs
+- Mechanical mouse DPI and button mapping APIs
 - General custom upgrade service
 - Detailed API documentation
 
@@ -83,7 +83,7 @@ const info = await keyboard.getDevicesInfo();
 console.log('Device info:', info);
 ```
 
-## Mouse Example
+## Mechanical Mouse Example
 
 ```javascript
 import { ServiceMouse } from 'wvke-sdk';
@@ -92,13 +92,13 @@ import { ServiceMouse } from 'wvke-sdk';
 const vendorId = 0x0000; // your VID
 const productId = 0x0000; // your PID
 const mouse = new ServiceMouse({
-	configs: [{ vendorId, productId, usagePage: 0xffb1, usage: 0x02 }],
-	usage: 0x02,
-	usagePage: 0xffb1,
+	configs: [{ vendorId, productId, usagePage: 0xffa0, usage: 0x01 }],
+	usage: 0x01,
+	usagePage: 0xffa0,
 });
 
-const devices = await mouse.getDevices();
-await mouse.init(devices[0].id);
+const { devices } = await mouse.getDevices();
+await mouse.init(devices[0]?.id);
 const dpi = await mouse.getDPI();
 console.log('Current DPI:', dpi.value);
 ```

@@ -65,9 +65,32 @@ await mouse.setMacro('0x04', records, { mode: 0, loop: 1, delay: 30 });
 | keyName | string | Target key name (`A`, `Esc`, ...); `hid` / `keyHid` can be used instead. | keyboard: yes |
 | hid | string \| number | Physical HID of the target mouse button (from `mouse.map.json`). | mouse: yes |
 | records | array | Recorded actions, see the table above. | yes |
-| mode | number | `0` = run `loop` times; any other value = repeat/loop. Default `0`. | no |
-| loop | number | Repeat count (used when `mode` is `0`). Default `0`. | no |
-| delay | number | Per-action delay in milliseconds. Default `0`. | no |
+| mode | number | Execution mode: `0` = click to execute; `1` = click to repeat, click again to stop; `2` = hold to repeat, release to stop immediately. Default `0`. | no |
+| loop | number | Repeat count (used when `mode` is `0`; must be greater than 0). Default `0`. | no |
+| delay | number | Action interval in milliseconds (0-255). Default `0`. | no |
+
+### Execution Modes
+
+`mode` controls how the macro is played after the key is triggered. There are 3 modes (matching the "Set execution mode" step in the driver macro dialog):
+
+| mode | Execution Mode | Behavior | loop |
+|------|----------------|----------|------|
+| `0` | Click to execute (default) | Each press plays `records` `loop` times, then stops. | Used; must be greater than 0 |
+| `1` | Click to repeat, click again to stop | Repeats `records` after pressing until the same macro key is pressed again. | Ignored |
+| `2` | Hold to repeat, release to stop immediately | Repeats `records` while the macro key is held and stops immediately when released. | Ignored |
+
+```javascript
+// mode 0: click to execute, play 3 times per press
+await keyboard.setAdvancedKeyMacro({ keyName: 'A', records, mode: 0, loop: 3, delay: 30 });
+
+// mode 1: click to repeat, click again to stop
+await keyboard.setAdvancedKeyMacro({ keyName: 'A', records, mode: 1 });
+
+// mode 2: hold to repeat, release to stop immediately
+await keyboard.setAdvancedKeyMacro({ keyName: 'A', records, mode: 2 });
+```
+
+The same `mode` values apply to `ServiceKeyboardMK.setAdvancedKeyMacro(params)` and `ServiceMouse.setMacro(hid, records, options)`.
 
 The result looks like:
 

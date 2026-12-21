@@ -94,7 +94,7 @@ console.log('Discovered devices:', devices);
 
 keyboard.init(id, options?)
 
-Brief: Initialize the selected keyboard device and open the WebHID connection for subsequent API calls. For firmware with the host communication legality check (COMM_AUTH), pass `options.commAuth` to run the `KB2_CMD_COMM_AUTH` (0x06) handshake during initialization; keep it off for older models without this mechanism.
+Brief: Initialize the selected keyboard device and open the WebHID connection for subsequent API calls. New firmware may require the host communication legality check (COMM_AUTH); initialization automatically detects the locked error frame (0x0F) and completes the `KB2_CMD_COMM_AUTH` (0x06) handshake with the default password `WVKE_COMM_2026` before retrying, while older firmware without this mechanism continues normally.
 
 ### Parameters
 
@@ -102,10 +102,10 @@ Brief: Initialize the selected keyboard device and open the WebHID connection fo
 |------|------|-------------|----------|
 | id | string | Unique identifier of the device to initialize, available from the `devices` array returned by `keyboard.requestDevices()` or `keyboard.getDevices()` | Yes |
 | options | object | Initialization options | No |
-| options.commAuth | boolean | Whether to perform the communication legality check handshake. Defaults to `false` for compatibility with older models. When enabled, initialization runs the handshake first and fails with an error whose `code` is `COMM_AUTH_FAILED` (`COMM_AUTH_REQUIRED` when the device is locked) and `status` set to the firmware status code | No |
-| options.commPassword | string | Model communication password (matching `MODEL_COMM_PASSWORD` in the model configuration, UTF-8 up to 32 bytes). Required when `commAuth` is `true` | Yes when `commAuth` is `true` |
+| options.commAuth | boolean \| 'auto' \| 'force' \| 'off' | Communication legality check mode. Defaults to `'auto'`: initialization tries the normal flow first, and when new firmware returns the locked error frame (0x0F) it automatically performs the handshake with the communication password and retries; older firmware without COMM_AUTH is unaffected. `true` / `'force'` handshakes first; `false` / `'off'` disables the handshake (legacy debugging). Errors use `code` `COMM_AUTH_FAILED` (`COMM_AUTH_REQUIRED` when locked) and `status` set to the firmware status code | No |
+| options.commPassword | string | Model communication password (matching `MODEL_COMM_PASSWORD` in the model configuration, UTF-8 up to 32 bytes). Defaults to `WVKE_COMM_2026`; an explicit empty value or one over 32 bytes throws immediately | No |
 
-Note: When the firmware enables the communication legality check, normal commands sent before a successful handshake are rejected (error code `0x0F`); other API calls then throw `COMM_AUTH_REQUIRED`, so call `init` again with the correct password. Each handshake timestamp must be within ±60 seconds of the device time and must not go backwards.
+Note: When the firmware enables the communication legality check, normal commands sent before a successful handshake are rejected (error code `0x0F`); the SDK command layer and `ServiceDeviceConnection` detect this locked error frame automatically, complete the COMM_AUTH handshake with the default password and retry once. If the handshake itself fails, errors are surfaced with `COMM_AUTH_FAILED` / `COMM_AUTH_REQUIRED` and the firmware status. Each handshake timestamp must be within ±60 seconds of the device time and must not go backwards.
 
 ### Return Value
 
@@ -115,7 +115,7 @@ Overall type: `Promise<{ code: number; info: string; commAuth: boolean }>`
 |------|------|-------------|
 | code | number | `0` means initialization succeeded |
 | info | string | Initialization result message |
-| commAuth | boolean | Whether the communication legality check was enabled for this initialization |
+| commAuth | boolean | Whether a COMM_AUTH handshake was actually performed during this initialization (false for older firmware or already-authorized devices in auto mode) |
 
 ### Example
 
@@ -126,11 +126,11 @@ if (!devices.length) {
 	throw new Error('No device available for initialization');
 }
 
-// Older models or firmware without the communication legality check
+// Auto mode (default): works for both older firmware and new firmware with COMM_AUTH
 const result = await keyboard.init(devices[0].id);
 console.log('Device initialization result:', result);
 
-// Firmware with the communication legality check enabled
+// Optional: force the COMM_AUTH handshake first (or pass commPassword to override the default password)
 const secured = await keyboard.init(devices[0].id, {
 	commAuth: true,
 	commPassword: 'WVKE_COMM_2026',

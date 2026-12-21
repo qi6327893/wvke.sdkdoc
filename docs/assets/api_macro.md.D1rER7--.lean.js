@@ -1,0 +1,1 @@
+import{_ as i,o as a,c as t,ae as h}from"./chunks/framework.BYom-wq0.js";const o=JSON.parse('{"title":"宏","description":"","frontmatter":{},"headers":[],"relativePath":"api/macro.md","filePath":"api/macro.md"}'),e={name:"api/macro.md"};function d(k,s,n,p,l,r){return a(),t("div",null,[...s[0]||(s[0]=[h("",27)])])}const y=i(e,[["render",d]]);export{o as __pageData,y as default};

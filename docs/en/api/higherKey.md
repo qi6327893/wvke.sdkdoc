@@ -240,3 +240,39 @@ await ServiceKeyboard.setAdvancedKeySOCD({
 });
 ```
 
+## Set MACRO Advanced Key
+
+ServiceKeyboard.setAdvancedKeyMacro(params)
+
+Brief: Writes recorded macro actions to the specified key and marks it as a MACRO advanced key. For mechanical keyboards use `ServiceKeyboardMK.setAdvancedKeyMacro(params)`.
+
+### Parameters
+
+| Field | Type | Description | Required |
+|------|------|------|----------|
+| keyName | string | Key name, e.g. `A` (`hid` / `keyHid` can also be used) | Yes |
+| records | array | Macro actions: `keydown` / `keyup` use keyboard VK codes (e.g. A = 65), `mousedown` / `mouseup` use `1/2/4`, `time` uses milliseconds | Yes |
+| mode | number | Execution mode: `0` = click to execute; `1` = click to repeat, click again to stop; `2` = hold to repeat, release to stop immediately. Default `0` | No |
+| loop | number | Execution count (used when `mode` is `0`; must be greater than 0), default `0` | No |
+| delay | number | Action interval in ms (0-255), default `0` | No |
+
+See the Execution Modes section of [Macro Settings](./macro.md) for details and examples of all three modes (click to execute / click to repeat, click again to stop / hold to repeat, release to stop immediately).
+
+### Example
+
+```javascript
+await ServiceKeyboard.setAdvancedKeyMacro({
+	keyName: 'A',
+	records: [
+		{ type: 'keydown', keyCode: 65 },
+		{ type: 'time', keyCode: 50 },
+		{ type: 'keyup', keyCode: 65 }
+	],
+	mode: 0,
+	loop: 1,
+	delay: 30
+});
+```
+
+See [Macro Settings](./macro.md) for the full protocol, return values and mouse macro API.
+

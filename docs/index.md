@@ -33,7 +33,7 @@ SDK包含硬件底层通讯接口、客户端功能列表枚举接口、云端�
 - 回报率、配置槽位和系统类型设置
 - MT、TGL、END、SOCD 高级按键功能
 
-### 🖱️ 鼠标 SDK
+### 🖱️ 机械鼠标 SDK
 
 - DPI调节（400-16000 DPI）
 - 按键编程和宏设置
@@ -48,7 +48,7 @@ SDK包含硬件底层通讯接口、客户端功能列表枚举接口、云端�
 - 🎨 完整的灯光控制
 - ⌨️ 按键映射和宏支持
 - 🎯 RT 行程、高级按键和指定设备初始化
-- 🖱️ 鼠标DPI和按键编程
+- 🖱️ 机械鼠标DPI和按键编程
 - 🔄 在线固件推送升级
 - 🎮 手柄模式切换与实时测试（XBOX / Classic）
 - 📚 详细的 API 文档
@@ -96,7 +96,7 @@ const info = await keyboard.getDevicesInfo();
 console.log('设备信息:', info);
 ```
 
-### 鼠标使用
+### 机械鼠标使用
 
 ```javascript
 import { ServiceMouse } from 'wvke-sdk';
@@ -105,16 +105,16 @@ import { ServiceMouse } from 'wvke-sdk';
 const vendorId = 0x0000; // 你的VID
 const productId = 0x0000; // 你的PID
 const mouse = new ServiceMouse({
-	configs: [{ vendorId, productId, usagePage: 0xffb1, usage: 0x02 }],
-	usage: 0x02,
-	usagePage: 0xffb1,
+	configs: [{ vendorId, productId, usagePage: 0xffa0, usage: 0x01 }],
+	usage: 0x01,
+	usagePage: 0xffa0,
 });
 
-// 获取设备列表
-const devices = await mouse.getDevices();
+// 获取已授权设备列表，返回 { code, devices }
+const { devices } = await mouse.getDevices();
 
-// 初始化设备
-await mouse.init(devices[0].id);
+// 初始化设备（留空则使用第一台已授权鼠标）
+await mouse.init(devices[0]?.id);
 
 // 获取DPI
 const dpi = await mouse.getDPI();
@@ -150,14 +150,3 @@ await firmwareUpgrade.upgrade(bootDevice, 'https://example.com/firmware/example.
 ```
 
 更完整的参数、进度回调和调试工具说明见 [通用自定义升级 API](./api/firmware-upgrade.md)。
-
----
-
-## 媒体宣发合作
-
-<button onclick="this.style.display='none';document.getElementById('wk-contact').style.display='block'" style="background:none;border:1px solid #f59e0b;color:#f59e0b;border-radius:6px;padding:8px 18px;cursor:pointer;font-size:15px;font-weight:700">📢 媒体宣发合作 点击这里</button>
-
-<div id="wk-contact" style="display:none;margin-top:14px;padding:18px 22px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc">
-  <p style="margin:0 0 10px;font-size:14px;color:#334155">媒体宣发合作请联系：</p>
-  <a href="mailto:axing.wu@satura.com.cn" style="font-size:20px;font-weight:900;color:#2563eb;text-decoration:none">axing.wu@satura.com.cn</a>
-</div>

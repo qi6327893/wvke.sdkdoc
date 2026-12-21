@@ -94,7 +94,7 @@ console.log('发现的设备:', devices);
 
 keyboard.init(id, options?)
 
-简要描述：初始化指定键盘设备，并打开 WebHID 连接，供后续接口复用。固件新增上位机通讯合法性检查（COMM_AUTH）后，可通过 `options.commAuth` 选择是否在初始化时执行握手校验；没有该机制的旧型号保持关闭即可。
+简要描述：初始化指定键盘设备，并打开 WebHID 连接，供后续接口复用。新固件可能要求上位机通讯合法性检查（COMM_AUTH）：初始化会自动检测锁定错误帧（0x0F），使用默认通讯密码 `WVKE_COMM_2026` 完成 `KB2_CMD_COMM_AUTH`（0x06）握手后重试原命令；没有该机制的旧固件直接按原流程工作。
 
 ### 参数
 
@@ -102,10 +102,10 @@ keyboard.init(id, options?)
 |------|------|------|----------|
 | id | string | 要初始化的设备唯一标识符。可从 `keyboard.requestDevices()` 或 `keyboard.getDevices()` 返回的 `devices` 数组中获取 | 是 |
 | options | object | 初始化选项 | 否 |
-| options.commAuth | boolean | 是否进行通讯合法性检查握手（固件 `KB2_CMD_COMM_AUTH` 0x06）。默认 `false`，兼容没有该机制的旧型号；开启后初始化会先完成握手校验，失败时抛出 `code` 为 `COMM_AUTH_FAILED`（设备锁定为 `COMM_AUTH_REQUIRED`）的错误并附带 `status` 状态码 | 否 |
-| options.commPassword | string | 型号通讯密码（对应型号配置 `MODEL_COMM_PASSWORD`，UTF-8 最长 32 字节）。`commAuth` 为 `true` 时必填 | `commAuth` 为 `true` 时必需 |
+| options.commAuth | boolean \| 'auto' \| 'force' \| 'off' | 通讯合法性检查模式。默认 `'auto'`：先按原流程初始化，新固件返回锁定错误帧（0x0F）时自动使用通讯密码握手并重试，旧固件无此机制不受影响；`true` / `'force'` 初始化前先握手；`false` / `'off'` 关闭握手（仅旧固件调试）。失败时抛出 `code` 为 `COMM_AUTH_FAILED`（设备锁定为 `COMM_AUTH_REQUIRED`）、`status` 为固件状态码的错误 | 否 |
+| options.commPassword | string | 型号通讯密码（对应型号配置 `MODEL_COMM_PASSWORD`，UTF-8 最长 32 字节）。默认 `WVKE_COMM_2026`；显式传入空串或超过 32 字节会立即报错 | 否 |
 
-说明：设备固件开启通讯合法性检查后，未握手时普通命令会被拒绝（错误码 `0x0F`）；此时调用其它接口会抛出 `COMM_AUTH_REQUIRED`，需使用正确密码重新 `init`。握手时间戳必须在设备时间 ±60 秒内且不能回退。
+说明：设备固件开启通讯合法性检查后，未握手时普通命令会被拒绝（错误码 `0x0F`）；SDK 命令层与 `ServiceDeviceConnection` 会自动识别该锁定错误帧，使用默认密码完成 COMM_AUTH 握手后重试一次。若握手本身失败，则抛出 `COMM_AUTH_FAILED` / `COMM_AUTH_REQUIRED` 与固件状态码。握手时间戳必须在设备时间 ±60 秒内且不能回退。
 
 ### 返回值
 
@@ -115,7 +115,7 @@ keyboard.init(id, options?)
 |------|------|------|
 | code | number | `0` 表示初始化成功 |
 | info | string | 初始化结果说明 |
-| commAuth | boolean | 本次初始化是否启用了通讯合法性检查握手 |
+| commAuth | boolean | 本次初始化是否实际执行了 COMM_AUTH 握手（旧固件或自动模式下已授权设备为 `false`） |
 
 ### 使用示例
 
@@ -126,11 +126,11 @@ if (!devices.length) {
 	throw new Error('未找到可初始化的设备');
 }
 
-// 旧型号 / 未启用通讯合法性检查的固件：保持默认关闭
+// 自动模式（默认）：旧固件与启用 COMM_AUTH 的新固件都可直接初始化
 const result = await keyboard.init(devices[0].id);
 console.log('设备初始化结果:', result);
 
-// 固件启用了通讯合法性检查：开启握手并填写型号通讯密码
+// 可选：强制先握手（或传入 commPassword 覆盖默认密码）
 const secured = await keyboard.init(devices[0].id, {
 	commAuth: true,
 	commPassword: 'WVKE_COMM_2026',

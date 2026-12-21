@@ -69,9 +69,32 @@ await mouse.setMacro('0x04', records, { mode: 0, loop: 1, delay: 30 });
 | keyName | string | 目标按键名称，例如 `A`、`Esc`；也可改用 `hid` / `keyHid` 直接指定 HID。 | 键盘：是 |
 | hid | string \| number | 目标鼠标按键的物理 HID（来自 `mouse.map.json`）。 | 鼠标：是 |
 | records | array | 录制的动作列表，见上表。 | 是 |
-| mode | number | `0` = 按 `loop` 次数执行；其他值 = 重复循环。默认 `0`。 | 否 |
-| loop | number | 执行次数（`mode` 为 `0` 时生效）。默认 `0`。 | 否 |
-| delay | number | 动作间隔（毫秒）。默认 `0`。 | 否 |
+| mode | number | 执行方式：`0` = 点击执行；`1` = 点击重复执行，再次点击停止；`2` = 按住重复执行，弹起立即停止。默认 `0`。 | 否 |
+| loop | number | 执行次数（`mode` 为 `0` 时生效，需大于 0）。默认 `0`。 | 否 |
+| delay | number | 动作间隔（毫秒，0-255）。默认 `0`。 | 否 |
+
+### 执行方式
+
+`mode` 决定宏被触发后如何执行，共 3 种（与驱动宏设置页的“设置执行方式”一致）：
+
+| mode | 执行方式 | 执行行为 | loop |
+|------|----------|----------|------|
+| `0` | 点击执行（默认） | 每次按下宏键，把 `records` 完整执行 `loop` 次后结束。 | 生效，需大于 0 |
+| `1` | 点击重复执行，再次点击停止 | 按下宏键后重复循环执行 `records`，再次按下同一个宏键时停止。 | 忽略 |
+| `2` | 按住重复执行，弹起立即停止 | 按住宏键期间重复循环执行 `records`，松开（弹起）宏键立即停止。 | 忽略 |
+
+```javascript
+// mode 0：点击执行，每次按下执行 3 遍后结束
+await keyboard.setAdvancedKeyMacro({ keyName: 'A', records, mode: 0, loop: 3, delay: 30 });
+
+// mode 1：点击重复执行，再次点击停止
+await keyboard.setAdvancedKeyMacro({ keyName: 'A', records, mode: 1 });
+
+// mode 2：按住重复执行，弹起立即停止
+await keyboard.setAdvancedKeyMacro({ keyName: 'A', records, mode: 2 });
+```
+
+`ServiceKeyboardMK.setAdvancedKeyMacro(params)` 与 `ServiceMouse.setMacro(hid, records, options)` 的 `mode` 取值和含义相同。
 
 返回值形如：
 
